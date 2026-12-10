@@ -475,7 +475,7 @@ function homePage() {
   </dl>
 </div></section>
 <footer class="band"><div class="wrap foot">
-  <div class="logo"><b aria-hidden="true">&gt;&gt;&gt;</b>${esc(SITE.name)}</div>
+  <div class="logo"><img src="assets/logo-128.png" alt="" width="34" height="34">${esc(SITE.name)}</div>
   <p class="small" style="margin:0;max-width:70ch">Notes and code from my CodeIO Python Mastery practice. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>, and nothing you type is sent anywhere.${CODE.built ? ` Code last collected on ${esc(CODE.built)}.` : ''}</p>
 </div></footer>`;
 }
