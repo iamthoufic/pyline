@@ -281,7 +281,7 @@ window.CODE = {
     },
     {
      "name": "quiz_tenth_digit.py",
-     "code": "#Quiz - Tenth Digit\n\nnum = int(input(\"Enter a number : \"))\nnum %= 100\nnum /= 10\nprint(f\"Tenth Digit of the number : {int(num)}\")\n\n#Another way to implement the solution\n\nnum = input(\"Enter a number : \")\nprint(f\"Tenth Digit of a number : {num[-2]}\")\n"
+     "code": "#Quiz - Tenth Digit\n\nnum = int(input(\"Enter a number : \"))\nnum = abs(num)     #so negative numbers work too: -123 gives 2, not 7\nnum %= 100\nnum /= 10\nprint(f\"Tenth Digit of the number : {int(num)}\")\n\n#Another way to implement the solution\n\nnum = input(\"Enter a number : \")\nnum = num.lstrip(\"-\").zfill(2)     #drop a minus sign, and pad \"5\" to \"05\" so [-2] always exists\nprint(f\"Tenth Digit of a number : {num[-2]}\")\n"
     }
    ]
   }
