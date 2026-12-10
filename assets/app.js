@@ -453,7 +453,7 @@ function homePage() {
     return `<a class="row" href="#/lesson/${l.slug}"><span><b>${esc(l.title)}</b><span class="s">${md(l.short || '')}</span></span>${st}</a>`; }).join('')}</div>`; }).join('')}</div>
 </div></section>
 <footer class="band"><div class="wrap foot">
-  <div class="logo">${$('.top .mark').outerHTML}${esc(SITE.name)}</div>
+  <div class="logo"><img src="assets/logo-128.png" alt="" width="34" height="34">${esc(SITE.name)}</div>
   <p class="small" style="margin:0;max-width:70ch">Notes and code from my CodeIO Python Mastery practice. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>, and nothing you type is sent anywhere.</p>
 </div></footer>`;
 }
