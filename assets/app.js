@@ -452,9 +452,17 @@ function homePage() {
     const st = S.done[l.slug] ? '<span class="st">Done</span>' : '';
     return `<a class="row" href="#/lesson/${l.slug}"><span><b>${esc(l.title)}</b><span class="s">${md(l.short || '')}</span></span>${st}</a>`; }).join('')}</div>`; }).join('')}</div>
 </div></section>
-<footer class="band"><div class="wrap foot">
-  <div class="logo"><img src="assets/logo-128.png" alt="" width="34" height="34">${esc(SITE.name)}</div>
-  <p class="small" style="margin:0;max-width:70ch">Notes and code from my CodeIO Python Mastery practice. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>, and nothing you type is sent anywhere.</p>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot">
+    <div class="fbrand">
+      <a class="logo" href="#/"><img src="assets/logo-128.png" alt="" width="34" height="34"><span>${esc(SITE.name)}</span></a>
+      <p>Notes and code from my CodeIO Python Mastery practice, turned into lessons you can run, change and test yourself on.</p>
+    </div>
+    <nav class="fcol" aria-label="Learn"><h4>Learn</h4><a href="#/lesson/${L[0].slug}">Lessons</a><a href="#/playground">Playground</a><a href="#/revise">Revise</a></nav>
+    <nav class="fcol" aria-label="Course parts"><h4>Parts</h4>${GROUPS.map(g => `<a href="#/lesson/${L.find(l => l.group === g).slug}">${esc(g)}</a>`).join('')}</nav>
+    <nav class="fcol" aria-label="Project"><h4>Project</h4><a href="https://github.com/iamthoufic/pyline">Source on GitHub</a><a href="https://pyodide.org">Pyodide</a></nav>
+  </div>
+  <div class="fbase"><span>© ${new Date().getFullYear()} ${esc(SITE.name)}</span><span>Python runs in your browser. Nothing you type is sent anywhere.</span></div>
 </div></footer>`;
 }
 function playgroundPage(query) {
