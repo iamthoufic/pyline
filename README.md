@@ -1,6 +1,5 @@
 # Pyline
 
-**Python, line by line.** 
 A W3Schools-style revision site for my CodeIO Python Mastery practice code. Every lesson has short sections with definitions, live examples, my own code, a quiz and exercises that check your output. Python runs in the browser with [Pyodide](https://pyodide.org), so there is nothing to install and no server.
 
 ## Pages

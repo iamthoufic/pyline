@@ -5,7 +5,6 @@
 
 const SITE = {
   name: 'Pyline',
-  tagline: 'Python, line by line',
   pyodide: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/',
 };
 
@@ -122,7 +121,7 @@ def _pll_run(src):
 let pyPromise = null, pyRun = null, pyVersion = '';
 let sink = null;
 window.pllEmit = (kind, text) => { if (sink) sink(kind, text); };
-function setStat(text, state) { const el = $('#pystat'); el.textContent = text; el.dataset.s = state; }
+function setStat(text, state) { const el = $('#pystat'); if (el) { el.textContent = text; el.dataset.s = state; } }
 function loadPy() {
   if (pyPromise) return pyPromise;
   setStat('Loading Python…', 'load');
@@ -225,7 +224,7 @@ const outHead = (left, right) => `<div class="out-h"><span>${left}</span><span>$
 function showOut(out, r) {
   const body = r.chunks.map(([k, t]) => k === 'e' ? `<span class="err">${esc(t)}</span>` : esc(t)).join('');
   const right = r.ok
-    ? (r.ms < 1 ? 'ran in under 1 ms' : `ran in ${Math.round(r.ms)} ms`)
+    ? ''
     : `<span class="bad">${r.line > 0 ? 'Error on line ' + r.line : 'Error'}</span>`;
   out.innerHTML = outHead('Output', right) + `<pre>${body || '<span class="mute">Nothing was printed.</span>'}</pre>`;
 }
@@ -258,7 +257,7 @@ async function runCell(c) {
   btn.disabled = true;
   btn.textContent = pyRun ? 'Running' : 'Loading';
   out.hidden = false;
-  if (!pyRun) out.innerHTML = outHead('Output', 'starting Python…') + '<pre class="mute">The first run downloads Python, about 10 MB. After that every run is instant.</pre>';
+  if (!pyRun) out.innerHTML = outHead('Output', 'Starting Python…') + '<pre class="mute">The first run downloads Python, about 10 MB. After that every run is instant.</pre>';
   try {
     const r = await runPy(ta.value);
     showOut(out, r);
@@ -297,9 +296,9 @@ function qHTML(key) {
   const { q, store, num, tag } = QUIZ.get(key);
   const chosen = store[key];
   const answered = chosen != null;
-  return `<fieldset class="q" data-q="${esc(key)}"><legend><span class="qn">${String(num).padStart(2, '0')}</span><span>${md(q.q)}${tag ? ` <span class="small">· ${tag}</span>` : ''}</span></legend>
+  return `<fieldset class="q" data-q="${esc(key)}"><legend>${md(q.q)}${tag ? ` <span class="small">· ${tag}</span>` : ''}</legend>
     ${q.code ? `<pre class="code">${hl(q.code)}</pre>` : ''}
-    <div class="opts">${order(q.o.length, key).map((oi, pos) => `<button class="opt${answered ? (oi === q.a ? ' right' : oi === chosen ? ' wrong' : '') : ''}" data-o="${oi}"${answered ? ' disabled' : ''}><span class="l" aria-hidden="true">${'ABCD'[pos]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
+    <div class="opts">${order(q.o.length, key).map((oi, pos) => `<button class="opt${answered ? (oi === q.a ? ' right' : oi === chosen ? ' wrong' : '') : ''}" data-o="${oi}"${answered ? ' disabled' : ''}>${esc(q.o[oi])}</button>`).join('')}</div>
     <p class="why"${answered ? '' : ' hidden'} aria-live="polite">${answered ? whyHTML(q, chosen) : ''}</p></fieldset>`;
 }
 function quizBlock(items, store, scoreId) {
@@ -318,7 +317,7 @@ function updateScore(scoreId) {
   const keys = JSON.parse(el.dataset.keys);
   const store = QUIZ.get(keys[0]).store;
   const { answered, right, total } = scoreText(keys, store);
-  $('.big', el).textContent = `${right} / ${total}`;
+  $('.big', el).textContent = `${right} of ${total} correct`;
   $('.msg', el).textContent = answered < total
     ? `${plural(total - answered, 'question')} to go.`
     : right === total ? 'Full marks.' : 'Read the explanations, then reset and try again.';
@@ -331,13 +330,13 @@ function renderSide() {
   const done = L.filter(l => S.done[l.slug]).length;
   const cur = location.hash;
   let html = `<input class="find" id="find" type="search" placeholder="Search lessons and terms" aria-label="Search lessons and terms" value="${esc(findVal)}">
-    <div class="sprog"><div class="lbl" style="margin:0"><span>Your progress</span><span>${done} / ${L.length}</span></div><div class="bar"><i style="width:${(done / L.length * 100).toFixed(1)}%"></i></div></div>`;
+    <div class="sprog"><span>${done} of ${L.length} lessons done</span><div class="bar"><i style="width:${(done / L.length * 100).toFixed(1)}%"></i></div></div>`;
   for (const g of GROUPS) {
     html += `<div class="grp">${esc(g)}</div>`;
     html += L.filter(l => l.group === g).map(l => {
       const text = [l.title, l.short, ...l.terms.map(t => t[0] + ' ' + t[1]), ...l.files.map(f => f.name)].join(' ').toLowerCase();
       const here = cur.startsWith(`#/lesson/${l.slug}`);
-      return `<a class="li${S.done[l.slug] ? ' done' : ''}" href="#/lesson/${l.slug}" data-text="${esc(text)}"${here ? ' aria-current="page"' : ''}><span class="n">${l.n}</span><span>${esc(l.title)}</span><i class="dot" aria-label="${S.done[l.slug] ? 'done' : ''}"></i></a>`;
+      return `<a class="li${S.done[l.slug] ? ' done' : ''}" href="#/lesson/${l.slug}" data-text="${esc(text)}"${here ? ' aria-current="page"' : ''}><span>${esc(l.title)}</span>${S.done[l.slug] ? '<svg class="ck" viewBox="0 0 16 16" aria-label="done"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>' : ''}</a>`;
     }).join('');
   }
   html += `<p class="nohit" hidden>No lessons match. Try a shorter word.</p>
@@ -371,7 +370,7 @@ function itemHTML(it) {
 function pager(l, top) {
   const p = L[l.i - 1], n = L[l.i + 1];
   if (top) return `<nav class="pager head" aria-label="Lesson">${p ? `<a href="#/lesson/${p.slug}">← ${esc(p.title)}</a>` : '<span></span>'}${n ? `<a href="#/lesson/${n.slug}">${esc(n.title)} →</a>` : ''}</nav>`;
-  return `<nav class="pager" aria-label="Previous and next lesson">${p ? `<a href="#/lesson/${p.slug}"><small>← Previous · ${p.n}</small><b>${esc(p.title)}</b></a>` : ''}${n ? `<a class="nx" href="#/lesson/${n.slug}"><small>Next · ${n.n} →</small><b>${esc(n.title)}</b></a>` : `<a class="nx" href="#/revise"><small>Finished the course →</small><b>Revise everything</b></a>`}</nav>`;
+  return `<nav class="pager" aria-label="Previous and next lesson">${p ? `<a href="#/lesson/${p.slug}"><small>Previous</small><b>${esc(p.title)}</b></a>` : ''}${n ? `<a class="nx" href="#/lesson/${n.slug}"><small>Next</small><b>${esc(n.title)}</b></a>` : `<a class="nx" href="#/revise"><small>Finished the course</small><b>Revise everything</b></a>`}</nav>`;
 }
 function finishHTML(l) {
   const d = S.done[l.slug];
@@ -387,26 +386,17 @@ function lessonPage(l) {
     l.quiz.length && ['check', 'Check yourself'],
     l.tasks.length && ['practise', 'Practise'],
   ].filter(Boolean);
-  const examples = secs.reduce((n, s) => n + s.items.filter(i => i && i.code != null).length, 0);
   const qkeys = l.quiz.map((q, i) => `${l.slug}.${i}`);
-  const facts = [
-    examples && plural(examples, 'example'),
-    l.files.length && `${plural(l.files.length, 'file')} of yours`,
-    l.quiz.length && plural(l.quiz.length, 'question'),
-    l.tasks.length && plural(l.tasks.length, 'exercise'),
-  ].filter(Boolean);
   return `<div class="doc">
   <article class="lesson">
-    ${pager(l, true)}
-    <div class="kicker"><b>Lesson ${l.n}</b><span>${esc(l.group)}</span></div>
+    <div class="crumb">${esc(l.group)}</div>
     <h1>${esc(l.title)}</h1>
     <p class="lede">${md(l.lede)}</p>
-    <div class="facts">${facts.map(f => `<span>${f}</span>`).join('')}</div>
-    ${secs.map((s, k) => `<section id="${s.id}"><h2><span class="sn">${l.n}.${k + 1}</span>${esc(s.h)}</h2>${s.items.map(itemHTML).join('')}</section>`).join('')}
+    ${secs.map((s, k) => `<section id="${s.id}"><h2>${esc(s.h)}</h2>${s.items.map(itemHTML).join('')}</section>`).join('')}
     ${l.terms.length ? `<section id="definitions"><h2>Definitions</h2><dl class="defs">${l.terms.map(t => `<div><dt>${esc(t[0])}</dt><dd>${md(t[1])}</dd></div>`).join('')}</dl></section>` : ''}
     ${l.files.length ? `<section id="your-code"><h2>Your code</h2>
       <p class="small">The ${plural(l.files.length, 'file')} in <code>${esc(l.folder)}</code>, exactly as written. Edit and run them freely: <b>Reset</b> puts the original back.</p>
-      ${l.files.map((f, i) => `<details class="file"${i === 0 ? ' open' : ''}><summary>${esc(f.name)}${/^quiz/i.test(f.name) ? ' <i class="quizbadge">Quiz</i>' : ''}<span>${plural(f.code.trimEnd().split('\n').length, 'line')}</span></summary>${cell({ code: f.code, label: `<b>${esc(f.name)}</b>`, aria: f.name })}</details>`).join('')}
+      ${l.files.map((f, i) => `<details class="file"${i === 0 ? ' open' : ''}><summary>${esc(f.name)}${/^quiz/i.test(f.name) ? ' <i class="quizbadge">Quiz</i>' : ''}</summary>${cell({ code: f.code, label: `<b>${esc(f.name)}</b>`, aria: f.name })}</details>`).join('')}
     </section>` : ''}
     ${l.quiz.length ? `<section id="check"><h2>Check yourself</h2>
       <p class="small">Answer before you run anything. Each answer shows the reason. Your answers are saved in this browser.</p>
@@ -429,10 +419,10 @@ function lessonPage(l) {
 </div>`;
 }
 const HERO_CODE = `# Edit me, then press Run.
-name = "Python"
+site = "Pyline"
 lessons = 15
 
-print(f"Welcome to {name}, line by line.")
+print(f"Welcome to {site}.")
 print("Lessons to revise:", lessons)
 print("17 // 5 =", 17 // 5, "and 17 % 5 =", 17 % 5)
 print("Is 'th' in Python?", "th" in "Python")
@@ -440,43 +430,31 @@ print("Is 'th' in Python?", "th" in "Python")
 function playgroundGrid(code, label, aria) {
   const html = cell({ code, label, aria, outside: true });
   const id = 'c' + cellSeq;
-  return `<div class="pg">${html}<div class="side-out"><div class="out" id="${id}-out" aria-live="polite">${outHead('Output', 'press Run')}<pre class="mute">Your output appears here.</pre></div></div></div>`;
+  return `<div class="pg">${html}<div class="side-out"><div class="out" id="${id}-out" aria-live="polite">${outHead('Output', '')}<pre class="mute">Your output appears here.</pre></div></div></div>`;
 }
 function homePage() {
   const next = nextLesson();
   const doneN = L.filter(l => S.done[l.slug]).length;
   return `<section class="band hero"><div class="wrap">
   <div class="herorow">
-    <h1>Python,<br>line by<br><em>line.</em></h1>
+    <h1>Pyline<em>.</em></h1>
     <div>
       <p class="lede">${L.length} lessons built from the code I wrote while learning Python. Read the idea, run the example, change it, break it, then check yourself. Python runs right here in the browser.</p>
-      <div class="acts"><a class="btn" href="#/lesson/${next.slug}">${doneN ? 'Continue' : 'Start'}: ${next.n} ${esc(next.title)}</a><a class="btn ghost" href="#/revise">Revise everything</a></div>
+      <div class="acts"><a class="btn" href="#/lesson/${next.slug}">${doneN ? 'Continue with' : 'Start with'} ${esc(next.title)}</a><a class="btn ghost" href="#/revise">Revise everything</a></div>
     </div>
   </div>
-  <div class="lab"><div class="lbl"><span>Try it: edit the code and press Run</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too</span></div>
+  <div class="lab"><div class="lbl"><span>Try it: edit the code and press Run</span></div>
   ${playgroundGrid(HERO_CODE, '<b>main.py</b>', 'Try it')}</div>
 </div></section>
 <section class="band" id="course"><div class="wrap">
-  <div class="shead"><h2>The course</h2><p class="lede">${L.length} lessons in ${GROUPS.length} parts, in the order I learned them. Each one has definitions, live examples, my own code, a quiz and exercises that check your output. Progress stays in this browser.</p></div>
-  <div class="lbl"><span>Your progress</span><span>${doneN} of ${L.length} lessons done</span></div>
-  <div class="line" style="--n:${L.length}">${L.map(l => `<a href="#/lesson/${l.slug}" class="${S.done[l.slug] ? 'done' : ''}${l === next && !S.done[l.slug] ? ' next' : ''}" title="${l.n} ${esc(l.title)}${S.done[l.slug] ? ' (done)' : ''}">${l.n}</a>`).join('')}</div>
-  <div class="course">${GROUPS.map(g => { const ls = L.filter(l => l.group === g); return `<div><h3>${esc(g)}<span>${ls[0].n}–${ls[ls.length - 1].n}</span></h3>${ls.map(l => {
-    const qr = quizRight(l), td = tasksDone(l);
-    const st = S.done[l.slug] ? '<span class="st d">done</span>' : (qr || td) ? `<span class="st">${qr}/${l.quiz.length} quiz</span>` : `<span class="st">${plural(l.files.length, 'file')}</span>`;
-    return `<a class="row" href="#/lesson/${l.slug}"><span class="n">${l.n}</span><span><b>${esc(l.title)}</b><span class="s">${md(l.short || '')}</span></span>${st}</a>`; }).join('')}</div>`; }).join('')}</div>
-</div></section>
-<section class="band ink"><div class="wrap">
-  <div class="shead"><h2>How each lesson works</h2><p class="lede">Laid out like a W3Schools page: short sections, an example under every idea, and something to try straight away.</p></div>
-  <dl class="steps">
-    <div><dt><span>01</span>Read</dt><dd>Short sections with tables and the exact definitions you need to remember.</dd></div>
-    <div><dt><span>02</span>Run</dt><dd>Every example is live. Change a value, press Run, and see what happens.</dd></div>
-    <div><dt><span>03</span>Check</dt><dd>"What does this print?" questions, with the reason behind every answer.</dd></div>
-    <div><dt><span>04</span>Practise</dt><dd>Exercises that compare your output with the expected output, line by line.</dd></div>
-  </dl>
+  <div class="shead"><h2>The course</h2><p class="lede">${L.length} lessons in ${GROUPS.length} parts, in the order I learned them. Each one has definitions, live examples, my own code, a quiz and exercises that check your output. Progress is saved in this browser.</p></div>
+  <div class="course">${GROUPS.map(g => { const ls = L.filter(l => l.group === g); return `<div><h3>${esc(g)}</h3>${ls.map(l => {
+    const st = S.done[l.slug] ? '<span class="st">Done</span>' : '';
+    return `<a class="row" href="#/lesson/${l.slug}"><span><b>${esc(l.title)}</b><span class="s">${md(l.short || '')}</span></span>${st}</a>`; }).join('')}</div>`; }).join('')}</div>
 </div></section>
 <footer class="band"><div class="wrap foot">
-  <div class="logo"><img src="assets/logo-128.png" alt="" width="34" height="34">${esc(SITE.name)}</div>
-  <p class="small" style="margin:0;max-width:70ch">Notes and code from my CodeIO Python Mastery practice. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>, and nothing you type is sent anywhere.${CODE.built ? ` Code last collected on ${esc(CODE.built)}.` : ''}</p>
+  <div class="logo"><img src="assets/logo-128.png" alt="" width="32" height="32">${esc(SITE.name)}</div>
+  <p class="small" style="margin:0;max-width:70ch">Notes and code from my CodeIO Python Mastery practice. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>, and nothing you type is sent anywhere.</p>
 </div></footer>`;
 }
 function playgroundPage(query) {
@@ -486,9 +464,8 @@ function playgroundPage(query) {
   const c = new URLSearchParams(query).get('c');
   if (c) { try { code = decode(c); label = 'shared code'; } catch (e) { /* bad link */ } }
   S.pg = code; save();
-  const opts = L.filter(l => l.files.length).map(l => `<optgroup label="${l.n} ${esc(l.title)}">${l.files.map((f, i) => `<option value="${l.n}|${i}">${esc(f.name)}</option>`).join('')}</optgroup>`).join('');
+  const opts = L.filter(l => l.files.length).map(l => `<optgroup label="${esc(l.title)}">${l.files.map((f, i) => `<option value="${l.n}|${i}">${esc(f.name)}</option>`).join('')}</optgroup>`).join('');
   return `<div class="doc solo"><div>
-  <div class="kicker"><b>Playground</b><span>a blank page to experiment on</span></div>
   <h1>Playground</h1>
   <p class="lede">Write any Python here. Your code is kept in this browser between visits. Load one of your files to start from it, or copy a link that opens this exact code.</p>
   <div class="pgbar">
@@ -505,7 +482,7 @@ function newMix(onlyDone) {
   let pool = [];
   for (const l of L) {
     if (onlyDone && !S.done[l.slug]) continue;
-    l.quiz.forEach((q, i) => pool.push({ key: `mix.${l.slug}.${i}`, q, tag: `${l.n} ${esc(l.title)}` }));
+    l.quiz.forEach((q, i) => pool.push({ key: `mix.${l.slug}.${i}`, q, tag: esc(l.title) }));
   }
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   return pool.slice(0, 10);
@@ -522,7 +499,6 @@ function revisePage() {
   L.forEach(l => l.sections.forEach(s => s.items.forEach(it => { if (it && it.sheet) sheets.push({ l, s, it }); })));
   const terms = L.filter(l => l.terms.length);
   return `<div class="doc solo"><div>
-  <div class="kicker"><b>Revise</b><span>everything on one page</span></div>
   <h1>Revise</h1>
   <p class="lede">Ten mixed questions from across the course, every operator table in one place, and every definition, searchable.</p>
   <section id="mixed"><h2>Mixed quiz</h2>
@@ -530,11 +506,11 @@ function revisePage() {
     <div id="mixbox">${mixHTML()}</div>
   </section>
   <section id="sheets"><h2>Cheat sheets</h2>
-    <div class="sheets">${sheets.map(({ l, s, it }) => `<div><h3>${esc(it.sheet)} <a class="small" href="#/lesson/${l.slug}/${slugify(s.h)}">lesson ${l.n} →</a></h3>${tableHTML(it.table)}</div>`).join('')}</div>
+    <div class="sheets">${sheets.map(({ l, s, it }) => `<div><h3>${esc(it.sheet)} <a class="small" href="#/lesson/${l.slug}/${slugify(s.h)}">${esc(l.title)}</a></h3>${tableHTML(it.table)}</div>`).join('')}</div>
   </section>
   <section id="glossary"><h2>Every definition</h2>
     <input class="find" id="gfind" type="search" placeholder="Search ${terms.reduce((n, l) => n + l.terms.length, 0)} definitions" aria-label="Search definitions" style="max-width:420px">
-    <div class="gloss">${terms.map(l => `<div class="gl"><h3><a href="#/lesson/${l.slug}/definitions"><span>${l.n}</span>${esc(l.title)}</a></h3><dl class="defs">${l.terms.map(t => `<div data-text="${esc((t[0] + ' ' + t[1]).toLowerCase())}"><dt>${esc(t[0])}</dt><dd>${md(t[1])}</dd></div>`).join('')}</dl></div>`).join('')}</div>
+    <div class="gloss">${terms.map(l => `<div class="gl"><h3><a href="#/lesson/${l.slug}/definitions">${esc(l.title)}</a></h3><dl class="defs">${l.terms.map(t => `<div data-text="${esc((t[0] + ' ' + t[1]).toLowerCase())}"><dt>${esc(t[0])}</dt><dd>${md(t[1])}</dd></div>`).join('')}</dl></div>`).join('')}</div>
     <p class="empty" id="gnone" hidden>No definitions match.</p>
   </section>
 </div></div>`;
@@ -568,7 +544,7 @@ function route() {
     const l = bySlug[parts[1]];
     key = 'lesson/' + l.slug;
     if (key === current) { renderSide(); scrollToSec(parts[2]); return; }
-    html = () => lessonPage(l); title = `${l.n} ${l.title}`; nav = 'lesson';
+    html = () => lessonPage(l); title = l.title; nav = 'lesson';
   } else if (parts[0] === 'playground') {
     key = 'playground?' + query; html = () => playgroundPage(query); title = 'Playground'; nav = 'playground';
   } else if (parts[0] === 'revise') {
@@ -583,7 +559,7 @@ function route() {
   main.innerHTML = html();
   initEditors(main);
   $$('.score', main).forEach(el => updateScore(el.id));
-  document.title = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
+  document.title = title ? `${title} · ${SITE.name}` : SITE.name;
   $$('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   renderSide();
   const activeLi = $('.li[aria-current=page]'), side = $('#side');
