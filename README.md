@@ -25,7 +25,7 @@ Then open <http://localhost:8765>. The first time you press **Run**, the browser
 
 ## Add new lessons
 
-1. Add a numbered folder of `.py` files to the lessons repo, for example `16 - Conditionals`.
+1. Add a numbered folder of `.py` files to the lessons repo, for example `18 - Conditionals`.
 2. Rebuild the code data:
 
    ```powershell

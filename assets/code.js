@@ -244,6 +244,46 @@ window.CODE = {
      "code": "#String Replication and Concatenation\n\n'''\nstars = \"*\" * 20\ngreetings = \"Happy\" + \"Holidays!\"\nprint(stars,greetings,stars)\n'''\n\n\nprint(20*\"*\",\"Happy Holidays!\",20*\"*\",sep='\\n')\n"
     }
    ]
+  },
+  "16": {
+   "folder": "16 - Input and Type Casting",
+   "title": "Input and Type Casting",
+   "files": [
+    {
+     "name": "average_of_three_marks.py",
+     "code": "#Average of marks \n\nmark1 = float(input(\"Enter the value of mark 1 : \"))\nmark2 = float(input(\"Enter the value of mark 2 : \"))\nmark3 = float(input(\"Enter the value of mark 3 : \"))\n\naverage = (mark1 + mark2 + mark3) / 3\nprint(f\"The Average of Three marks : {average}\")\n\n'''\nAverage = Sum of values / total number of values\n'''\n"
+    },
+    {
+     "name": "input_from_the_user.py",
+     "code": "#Input from the user\n\nnum = input(\"Enter a number : \")\nprint(f\"num : {num}\")\nprint(f\"data type of num :{type(num)}\\n\")\n\nnum = int(input(\"Enter a number : \"))\nprint(f\"num : {num}\")\nprint(f\"data type of num : {type(num)}\\n\")\n\n\n\nname = input(\"Enter your name : \")\nprint(f\"Name : {name}\")\n\n#The input function in Python always takes in the input as the string.\n#Even if you give numbers or Boolean values, the input will take it default as string.\n"
+    },
+    {
+     "name": "qiuz_input_from_the_user.py",
+     "code": "#Quixz - Input\n\nnum = input(\"Enter a number : \")\nprint(f\"num : {5*num}\\n\")\n\n'''\nThis will return the output in the from of string.\nSo whatever we enter as the num input, will be printed five times.\nnext to next... There is a process called String Replication Happening.\n'''\n\n#If we want to enter the number as an integer datatype :\n\nnum = int(input(\"Enter the number : \"))\nprint(f\"Number : {num}\\n\")\n\n#Inefficient way to take an input :\nprint(\"Enter a number : \")\nnum = int(input())\nprint(f\"Number : {num}\\n\")\n"
+    },
+    {
+     "name": "type_casting.py",
+     "code": "#Typecasting - Converting the data type from one to another.\n\nnum = int(input(\"Enter the number : \"))\nprint(f\"Number : {num}\\n\")\n\n\n#How to take the decimal number as the input\nbalance = float(input(\"Enter your bank balance : \"))\nprint(f\"balance : {balance}\\n\")\n\n\n#If you try to enter a str to float, you will get some error.\n\n#Get an input from the user and add 5 to it.\n\nn = int(input(\"Enter a number : \"))\nnum = n + 5\nprint(f\"Number after addding 5 : {num}\")\n"
+    },
+    {
+     "name": "quiz_math_expression_by_taking_input.py",
+     "code": "#try it out\n#a^3 + 2bc + c^2\n\na = int(input(\"Enter the numerical value of a : \"))\nb = int(input(\"Enter the numerical value of b : \"))\nc = int(input(\"Enter the numerical value of c : \"))\n\nmath_expr = a**3 + 2*b*c + c**2\nprint(f\"Mathematical Expression : {math_expr}\")\n"
+    }
+   ]
+  },
+  "17": {
+   "folder": "17 - Digit Extraction",
+   "title": "Digit Extraction",
+   "files": [
+    {
+     "name": "unit_digit.py",
+     "code": "#Unit digit\n\n#Input as number to print the result.\n# num = int(input(\"Enter a number : \"))\n# unit_digit = 114%10\n# print(unit_digit)\n\n\n#If we handle the input as string, this is one of the ways to print out the result.\nnum = input(\"Enter a number : \")\nprint(f\"Unit digit of the number : {num[len(num)-1]}\")\n\n#Printing the same thing but with the negative indexing\nnum = input(\"Enter a number : \")\nprint(f\"Unit digit of the number : {num[-1]}\")\n"
+    },
+    {
+     "name": "quiz_tenth_digit.py",
+     "code": "#Quiz - Tenth Digit\n\nnum = int(input(\"Enter a number : \"))\nnum %= 100\nnum /= 10\nprint(f\"Tenth Digit of the number : {int(num)}\")\n\n#Another way to implement the solution\n\nnum = input(\"Enter a number : \")\nprint(f\"Tenth Digit of a number : {num[-2]}\")\n"
+    }
+   ]
   }
  }
 };

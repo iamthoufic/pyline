@@ -1224,4 +1224,194 @@ age = 20
 print(f"{name} is {age} years old.")` },
   ],
 },
+/* ------------------------------------------------------------------ 16 */
+{
+  n: '16', slug: 'input-and-type-casting', title: 'Input and type casting', group: 'Working with input',
+  short: 'Reading what the user types with input(), and turning it into numbers with int() and float().',
+  lede: 'input() lets a program ask a question. Whatever the answer, it arrives as a string, so you convert it before doing maths.',
+  sections: [
+    { h: 'Reading input', items: [
+      '`input()` pauses the program, shows the prompt you give it, and waits for the user to type something and press Enter. On this site a small box opens in the browser instead.',
+      'Whatever the user types, `input()` **always returns a string**. Typing `12` gives you the text `"12"`, not the number 12.',
+      { code: py`
+num = input("Enter a number : ")
+print(f"num : {num}")
+print(f"data type of num : {type(num)}")` },
+    ]},
+    { h: 'Type casting', items: [
+      '**Type casting** means converting a value from one data type to another. Wrap `input()` in `int()` for whole numbers or `float()` for decimals.',
+      { sheet: 'Conversions', table: { head: ['Call', 'Result', 'Type'], rows: [
+        ['`int("42")`', '`42`', 'int'],
+        ['`float("3.5")`', '`3.5`', 'float'],
+        ['`float("4")`', '`4.0`', 'float'],
+        ['`int(7.9)`', '`7`', 'int (the decimal part is dropped, not rounded)'],
+        ['`str(10)`', '`"10"`', 'str'],
+        ['`int("3.5")`', 'ValueError', 'int() only reads whole-number text'],
+      ]}},
+      { code: py`
+n = int(input("Enter a number : "))
+print(f"Number after adding 5 : {n + 5}")
+
+balance = float(input("Enter your bank balance : "))
+print(f"balance : {balance}")` },
+    ]},
+    { h: 'Forgetting to convert', items: [
+      'Without a conversion, maths on input works on text. `*` with a string and a number **replicates** the string, so typing `3` below prints `33333`, not 15.',
+      { code: py`
+num = input("Enter a number : ")
+print(5 * num)`, label: 'From your quiz' },
+      'Adding is worse: `num + 5` raises a `TypeError`, because Python won\'t join a string and a number.',
+      { title: 'Good to know', note: 'Text that isn\'t a valid number, such as `"abc"`, makes `int()` and `float()` raise a **ValueError**. Later lessons cover catching errors like this.' },
+    ]},
+    { h: 'Where the prompt goes', items: [
+      'Pass the question to `input()` so the answer is typed on the same line. A separate `print()` works too, but puts the answer on a new line and takes an extra line of code.',
+      { code: py`
+num = int(input("Enter the number : "))
+
+print("Enter a number : ")
+num = int(input())` },
+    ]},
+    { h: 'Putting it together', items: [
+      { code: py`
+mark1 = float(input("Enter the value of mark 1 : "))
+mark2 = float(input("Enter the value of mark 2 : "))
+mark3 = float(input("Enter the value of mark 3 : "))
+
+average = (mark1 + mark2 + mark3) / 3
+print(f"The Average of Three marks : {average}")`, label: 'Average of three marks' },
+      { code: py`
+a = int(input("Enter the numerical value of a : "))
+b = int(input("Enter the numerical value of b : "))
+c = int(input("Enter the numerical value of c : "))
+
+print(f"a^3 + 2bc + c^2 = {a**3 + 2*b*c + c**2}")`, label: 'From your quiz' },
+    ]},
+  ],
+  terms: [
+    ['input()', 'Shows a prompt, waits for the user, and returns what they typed as a string.'],
+    ['Type casting', 'Converting a value from one data type to another, such as text to a number.'],
+    ['int()', 'Converts to a whole number. Drops any decimal part of a float.'],
+    ['float()', 'Converts to a decimal number.'],
+    ['ValueError', 'The error raised when text can\'t be converted, such as `int("abc")`.'],
+  ],
+  quiz: [
+    { q: 'The user types 7. What is the type of the value input() returns?', o: ['str', 'int', 'float', 'It depends on what was typed'], a: 0, why: '`input()` always returns a string.' },
+    { q: 'The user types 3. What does this print?', code: py`
+num = input()
+print(num * 2)`, o: ['33', '6', '3 3', 'An error'], a: 0, why: '`num` is the string `"3"`, so `*` repeats it.' },
+    { q: 'What does this print?', code: py`print(int("12") + 3)`, o: ['15', '123', '12 3', 'An error'], a: 0 },
+    { q: 'What does this print?', code: py`print(int(7.9))`, o: ['7', '8', '7.9', 'An error'], a: 0, why: '`int()` drops the decimal part. It doesn\'t round.' },
+    { q: 'What does this print?', code: py`print(float("4"))`, o: ['4.0', '4', '"4.0"', 'An error'], a: 0 },
+    { q: 'What happens here?', code: py`print(int("3.5"))`, o: ['A ValueError', '3', '3.5', '4'], a: 0, why: '`int()` only reads text that is a whole number. Use `int(float("3.5"))` to get 3.' },
+  ],
+  tasks: [
+    { t: '`text` holds what a user typed. Convert it to a number and print it plus 5.', start: py`
+text = "10"
+`, expect: '15', sol: py`
+text = "10"
+print(int(text) + 5)` },
+    { t: 'The three marks arrived from `input()` as strings. Print their average, rounded to 2 places with `round()`.', start: py`
+m1 = "70"
+m2 = "85"
+m3 = "90"
+`, expect: '81.67', sol: py`
+m1 = "70"
+m2 = "85"
+m3 = "90"
+average = (float(m1) + float(m2) + float(m3)) / 3
+print(round(average, 2))` },
+    { t: 'Print the value of a³ + 2bc + c² for the numbers below.', start: py`
+a = 2
+b = 3
+c = 4
+`, expect: '48', sol: py`
+a = 2
+b = 3
+c = 4
+print(a**3 + 2*b*c + c**2)` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 17 */
+{
+  n: '17', slug: 'digit-extraction', title: 'Digit extraction', group: 'Working with input',
+  short: 'Pulling single digits out of a number, with % and // or with string indexing.',
+  lede: 'Two ways to get one digit out of a number: arithmetic with % and //, or treating the number as text and indexing it.',
+  sections: [
+    { h: 'The unit digit', items: [
+      'The **unit digit** is the last digit. `n % 10` gives the remainder after dividing by 10, which is exactly that digit.',
+      { code: py`
+num = 114
+print(num % 10)` },
+    ]},
+    { h: 'The tens digit', items: [
+      'For the **tens digit**, first drop the unit digit with floor division, `n // 10`, then take the last digit of what is left.',
+      { sheet: 'Digits', table: { head: ['Digit', 'With maths', 'With a string', 'For 4827'], rows: [
+        ['Units', '`n % 10`', '`s[-1]`', '7'],
+        ['Tens', '`n // 10 % 10`', '`s[-2]`', '2'],
+        ['Hundreds', '`n // 100 % 10`', '`s[-3]`', '8'],
+      ]}},
+      { code: py`
+num = 4827
+print(num // 10 % 10)
+
+num %= 100       # 27
+num /= 10        # 2.7
+print(int(num))  # 2`, label: 'Your way, from the tenth-digit quiz' },
+      'Your version works too. `//` just avoids the decimal step, so no `int()` is needed.',
+    ]},
+    { h: 'Using the number as a string', items: [
+      'Leave the input as a string and index it. Negative indexes count from the end, so `[-1]` is the last character.',
+      { code: py`
+num = input("Enter a number : ")
+print(f"Unit digit : {num[-1]}")
+print(f"Unit digit : {num[len(num) - 1]}")
+print(f"Tens digit : {num[-2]}")` },
+    ]},
+    { h: 'Watch out for', items: [
+      'With a negative number, `%` gives an unexpected answer, because Python\'s remainder takes the sign of the divisor. Use `abs()` first.',
+      { code: py`
+print(-123 % 10)         # 7, not 3
+print(abs(-123) % 10)    # 3` },
+      'Indexing a string that is too short raises an `IndexError`: `"5"[-2]` has no second-to-last character.',
+    ]},
+  ],
+  terms: [
+    ['Unit digit', 'The last digit of a number: `n % 10`.'],
+    ['Tens digit', 'The second digit from the right: `n // 10 % 10`.'],
+    ['% (modulus)', 'The remainder after division.'],
+    ['// (floor division)', 'Division that drops everything after the decimal point.'],
+    ['abs()', 'The distance from zero, so `abs(-5)` is 5.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`print(4827 % 10)`, o: ['7', '482', '4', '2'], a: 0 },
+    { q: 'What does this print?', code: py`print(4827 // 10 % 10)`, o: ['2', '7', '48', '482'], a: 0 },
+    { q: 'What does this print?', code: py`print(4827 // 100 % 10)`, o: ['8', '48', '2', '4'], a: 0 },
+    { q: 'What does this print?', code: py`print("4827"[-2])`, o: ['2', '8', '7', '27'], a: 0 },
+    { q: 'What does this print?', code: py`print(-123 % 10)`, o: ['7', '3', '-3', 'An error'], a: 0, why: 'Python\'s `%` result takes the sign of the divisor, 10, so it is 7. Use `abs()` for the digit.' },
+    { q: 'What happens here?', code: py`
+num = "9"
+print(num[-2])`, o: ['An IndexError', '9', '0', 'Nothing is printed'], a: 0 },
+  ],
+  tasks: [
+    { t: 'Using `%` and `//`, print the unit digit and then the tens digit of `n`, each on its own line.', start: py`
+n = 5306
+`, expect: py`
+6
+0`, sol: py`
+n = 5306
+print(n % 10)
+print(n // 10 % 10)` },
+    { t: 'Using string indexing, print the hundreds digit of `s`.', start: py`
+s = "5306"
+`, expect: '3', sol: py`
+s = "5306"
+print(s[-3])` },
+    { t: 'Print the tens digit of a negative number correctly.', start: py`
+n = -472
+`, expect: '7', sol: py`
+n = -472
+print(abs(n) // 10 % 10)` },
+  ],
+},
 ];
