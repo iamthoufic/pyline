@@ -1470,7 +1470,7 @@ else:
 print("Done!")   # outside the if, so it always runs` },
     ]},
     { h: 'elif or a second if?', items: [
-      'Separate `if` statements are checked independently, so more than one can run. This is the two-`if` version from your notes. With `b = 5` it contradicts itself:',
+      'Separate `if` statements are checked independently, so more than one can run. That is easy to get wrong. With `b = 5`, this code contradicts itself:',
       { code: py`
 a = 5
 b = 5
@@ -1994,7 +1994,7 @@ for i in range(1, n + 1):
     for j in range(i):
         print("*", end=" ")
     print()` },
-      { title: 'Watch out for', note: 'Your version loops over `range(n)`, which starts at 0. Its first row is empty and you get `n - 1` rows of stars. Starting at 1 and stopping at `n + 1` gives exactly `n` rows.' },
+      { title: 'Watch out for', note: 'With `range(n)`, the outer loop starts at 0, so the first row is empty and you get only `n - 1` rows of stars. Starting at 1 and stopping at `n + 1` gives exactly `n` rows.' },
     ]},
     { h: 'A number triangle', items: [
       'Print the inner loop variable instead of a star and each row counts up from 1.',
