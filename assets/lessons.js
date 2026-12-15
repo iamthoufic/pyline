@@ -1414,4 +1414,787 @@ n = -472
 print(abs(n) // 10 % 10)` },
   ],
 },
+
+/* ------------------------------------------------------------------ 18 */
+{
+  n: '18', slug: 'conditional-statements', title: 'Conditional statements', group: 'Control flow',
+  short: 'Running code only when a condition is true, with if, elif and else.',
+  lede: 'A conditional statement checks a condition and decides which block of code runs.',
+  sections: [
+    { h: 'Kinds of statement', items: [
+      'A **statement** is an instruction given to the computer.',
+      { sheet: 'Statements', table: { head: ['Kind', 'What it is', 'Example'], rows: [
+        ['Simple', 'Fits on a single line', '`x = 5`'],
+        ['Compound', 'Holds a block of other statements', '`if`, `for`, `while`'],
+        ['Empty', 'Does nothing', '`pass`'],
+      ]}},
+      'The order in which statements run is called the **control flow**. Normally that is top to bottom. Conditions and loops change it.',
+    ]},
+    { h: 'if', items: [
+      'The indented block under `if` runs only when the condition is `True`. Otherwise Python skips it and carries on below.',
+      { code: py`
+if 5 == 5:
+    print("5 is equal to 5.")
+
+if 5 == 4:
+    print("This line never runs.")
+
+print("Done")` },
+      'The colon and the indentation are required. Brackets around the condition, as in `if (5 == 5):`, are allowed but optional.',
+    ]},
+    { h: 'else', items: [
+      '`else` gives the block to run when the condition is `False`. Exactly one of the two blocks runs.',
+      { code: py`
+x = 5
+y = 10
+
+if x > y:
+    larger = x
+else:
+    larger = y
+
+print(f"The larger number is {larger}.")`, label: 'From your quiz' },
+    ]},
+    { h: 'elif', items: [
+      '`elif` is short for "else if". Python checks the conditions from the top and runs the **first** one that is true, then skips the rest.',
+      { code: py`
+n = -4
+
+if n > 0:
+    print("n is +ve")
+elif n < 0:
+    print("n is -ve")
+else:
+    print("n is zero.")
+
+print("Done!")   # outside the if, so it always runs` },
+    ]},
+    { h: 'elif or a second if?', items: [
+      'Separate `if` statements are checked independently, so more than one can run. This is the two-`if` version from your notes. With `b = 5` it contradicts itself:',
+      { code: py`
+a = 5
+b = 5
+
+if a == b:
+    print("a is equal to b.")
+if b == 6:
+    print("b is equal to 6.")
+else:
+    print("a is not equal to b.")` },
+      'The `else` belongs only to the second `if`. Change that `if` to `elif` and run it again: now a single chain picks one answer.',
+      { title: 'Common mix-up', note: '`=` stores a value and `==` compares two values. Writing `if a = 5:` is a **SyntaxError**.' },
+    ]},
+  ],
+  terms: [
+    ['Condition', 'An expression that is either `True` or `False`.'],
+    ['if', 'Runs its block when the condition is true.'],
+    ['elif', 'Another condition, checked only if the ones above it were false.'],
+    ['else', 'Runs when none of the conditions above it were true.'],
+    ['Control flow', 'The order in which a program\'s statements run.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`
+a = 5
+if a > 1:
+    print("A")
+if a == 5:
+    print("B")`, o: ['A, then B', 'A only', 'B only', 'Nothing'], a: 0, why: 'These are two separate `if` statements, and both conditions are true.' },
+    { q: 'What does this print?', code: py`
+a = 5
+if a > 1:
+    print("A")
+elif a == 5:
+    print("B")`, o: ['A', 'B', 'A, then B', 'Nothing'], a: 0, why: 'The chain stops at the first true condition.' },
+    { q: 'What does this print?', code: py`
+n = 0
+if n > 0:
+    print("positive")
+elif n < 0:
+    print("negative")
+else:
+    print("zero")`, o: ['zero', 'positive', 'negative', 'An error'], a: 0 },
+    { q: 'What happens here?', code: py`
+if 5 > 3:
+print("yes")`, o: ['An IndentationError', 'yes', 'True', 'Nothing is printed'], a: 0, why: 'The block under `if` must be indented.' },
+    { q: 'How many `else` blocks can one `if` have?', o: ['At most one', 'Exactly one', 'As many as you like', 'One for each elif'], a: 0, why: '`else` is optional, and there can only be one. `elif` can repeat.' },
+  ],
+  tasks: [
+    { t: 'Print `Even` if `n` is even, otherwise print `Odd`.', start: py`
+n = 7
+`, expect: 'Odd', sol: py`
+n = 7
+if n % 2 == 0:
+    print("Even")
+else:
+    print("Odd")` },
+    { t: 'Print the grade for `marks`: `A` for 90 or more, `B` for 75 or more, `C` for 50 or more, otherwise `Fail`.', start: py`
+marks = 78
+`, expect: 'B', hint: 'Check the highest grade first.', sol: py`
+marks = 78
+if marks >= 90:
+    print("A")
+elif marks >= 75:
+    print("B")
+elif marks >= 50:
+    print("C")
+else:
+    print("Fail")` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 19 */
+{
+  n: '19', slug: 'nested-if-and-ternary', title: 'Nested if and the ternary operator', group: 'Control flow',
+  short: 'An if inside another if, and choosing a value in a single line.',
+  lede: 'Put one if inside another when a second question only matters after the first. Use the ternary operator for a short either-or choice.',
+  sections: [
+    { h: 'Nested if', items: [
+      'A **nested if** is an `if` inside the block of another. The inner condition is checked only when the outer one lets Python reach it.',
+      { code: py`
+age = 18
+eat_pizza = True
+exercise = False
+
+if age < 30:
+    if eat_pizza:
+        print("Unfit")
+    else:
+        print("Fit")
+else:
+    if exercise:
+        print("Fit")
+    else:
+        print("Unfit")` },
+      'Each level is indented four more spaces. Because `age` is below 30 here, `exercise` is never looked at.',
+      { title: 'Good to know', note: '`eat_pizza` is already `True` or `False`, so `if eat_pizza:` does the same job as `if eat_pizza == True:`.' },
+    ]},
+    { h: 'The ternary operator', items: [
+      'The **ternary operator** picks one of two values in a single line: `value_if_true if condition else value_if_false`.',
+      { code: py`
+age = 18
+print("child" if age < 18 else "adult")
+
+n = 7
+print("Even" if n % 2 == 0 else "Odd")` },
+      'It is an expression, so you can also store the result: `status = "child" if age < 18 else "adult"`.',
+    ]},
+    { h: 'Nesting the ternary', items: [
+      'One ternary can sit inside another. It works, but it quickly gets hard to read.',
+      { code: py`
+age = 18
+eat_pizza = True
+exercise = False
+
+print(("Unfit" if eat_pizza else "Fit") if age < 30 else ("Fit" if exercise else "Unfit"))` },
+      'Use the ternary for one simple choice. For anything longer, a normal `if` is easier to follow.',
+    ]},
+    { h: 'Putting it together', items: [
+      { code: py`
+age = 25
+income = 50000
+
+if age < 18:
+    message = "You are too young to work."
+elif age <= 25:
+    if income < 30000:
+        message = "You are eligible for a student discount."
+    else:
+        message = "You are eligible for a regular discount."
+else:
+    message = "You are eligible for a regular discount."
+
+print(message)`, label: 'From your quiz' },
+      'The quiz wrote `elif age >= 18 and age <= 25`. The first half isn\'t needed: Python only gets to the `elif` when `age` is already 18 or more.',
+    ]},
+  ],
+  terms: [
+    ['Nested if', 'An `if` statement inside the block of another `if`.'],
+    ['Ternary operator', 'Chooses between two values in one line: `a if condition else b`.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`print("child" if 18 < 18 else "adult")`, o: ['adult', 'child', 'True', 'False'], a: 0, why: '18 is not less than 18, so the value after `else` is used.' },
+    { q: 'What does this print?', code: py`
+age = 40
+member = True
+if age < 30:
+    if member:
+        print("A")
+    else:
+        print("B")
+else:
+    print("C")`, o: ['C', 'A', 'B', 'A, then C'], a: 0, why: 'The outer condition is false, so the inner `if` is never reached.' },
+    { q: 'What does this print?', code: py`
+x = 10 if 3 > 5 else 20
+print(x)`, o: ['20', '10', 'False', 'An error'], a: 0 },
+    { q: 'What happens here?', code: py`print("yes" if 5 > 3)`, o: ['A SyntaxError', 'yes', 'True', 'Nothing is printed'], a: 0, why: 'A ternary always needs its `else` part.' },
+  ],
+  tasks: [
+    { t: 'Using the ternary operator, print the larger of `x` and `y`.', start: py`
+x = 5
+y = 10
+`, expect: '10', sol: py`
+x = 5
+y = 10
+print(x if x > y else y)` },
+    { t: 'Use a nested `if`. If `age` is 18 or more, print `Can drive` when `has_licence` is true and `Needs a licence` when it isn\'t. If `age` is under 18, print `Too young`.', start: py`
+age = 20
+has_licence = False
+`, expect: 'Needs a licence', sol: py`
+age = 20
+has_licence = False
+if age >= 18:
+    if has_licence:
+        print("Can drive")
+    else:
+        print("Needs a licence")
+else:
+    print("Too young")` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 20 */
+{
+  n: '20', slug: 'for-loops', title: 'For loops', group: 'Control flow',
+  short: 'Repeating code a known number of times with for and range().',
+  lede: 'A for loop repeats a block once for each item. With range(), that means a set number of times.',
+  sections: [
+    { h: 'Why loops?', items: [
+      'Without a loop, multiplying a number by 10 ten times takes ten copies of the same line. A loop says it once.',
+      { code: py`
+num = 5
+for i in range(10):
+    num = num * 10
+print(num)` },
+      'One run through the block is called an **iteration**.',
+    ]},
+    { h: 'for and range()', items: [
+      '`range(5)` produces 0, 1, 2, 3, 4: five numbers, starting at 0. The loop variable, here `i`, takes each one in turn.',
+      { code: py`
+for i in range(5):
+    print(i)` },
+      'You don\'t need `i = 0` before the loop. `for` sets the variable itself.',
+    ]},
+    { h: 'Start, stop and step', items: [
+      '`range()` takes up to three numbers. The **stop** value is never included.',
+      { sheet: 'range()', table: { head: ['Call', 'Numbers', 'Meaning'], rows: [
+        ['`range(5)`', '0 1 2 3 4', 'stop'],
+        ['`range(2, 6)`', '2 3 4 5', 'start, stop'],
+        ['`range(5, 11, 2)`', '5 7 9', 'start, stop, step'],
+        ['`range(5, 0, -1)`', '5 4 3 2 1', 'a negative step counts down'],
+        ['`range(5, 0)`', 'nothing', 'can\'t count up from 5 to 0'],
+      ]}},
+      { code: py`
+for i in range(5, 11, 2):
+    print(i, end=" ")`, label: 'From your quiz' },
+    ]},
+    { h: 'Counting down', items: [
+      'Use a negative step to go backwards. The start must then be larger than the stop.',
+      { code: py`
+for i in range(100, 50, -5):
+    print(i)` },
+    ]},
+    { h: 'Looping over other things', items: [
+      '`for` works on anything made of items, such as a string or a list, not only on `range()`.',
+      { code: py`
+for letter in "Python":
+    print(letter)` },
+      { title: 'Good to know', note: '`for` and `while` are **entry-controlled** loops: they check before each round, so the block may run zero times. Some languages also have an exit-controlled `do-while` loop, which always runs at least once. Python doesn\'t.' },
+    ]},
+  ],
+  terms: [
+    ['Loop', 'Code that repeats a block of statements.'],
+    ['Iteration', 'One run through the loop\'s block.'],
+    ['range()', 'Produces a run of whole numbers from start up to, but not including, stop.'],
+    ['Step', 'How much `range()` adds each time. It can be negative.'],
+    ['Entry-controlled loop', 'A loop that checks whether to continue before each round.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`
+for i in range(5, 11, 2):
+    print(i, end=" ")`, o: ['5 7 9', '5 7 9 11', '7 9 11', '5 6 7 8 9 10'], a: 0, why: 'The next value would be 11, which is the stop value, so it is left out.' },
+    { q: 'What is the last number printed?', code: py`
+for i in range(4):
+    print(i)`, o: ['3', '4', '0', '5'], a: 0 },
+    { q: 'What does this print?', code: py`
+for i in range(3, 0, -1):
+    print(i, end=" ")`, o: ['3 2 1', '3 2 1 0', '2 1 0', 'Nothing'], a: 0 },
+    { q: 'How many times does this print Hi?', code: py`
+for i in range(10, 50, 10):
+    print("Hi")`, o: ['4', '5', '40', '10'], a: 0, why: 'The values are 10, 20, 30 and 40.' },
+    { q: 'What does this print?', code: py`
+for i in range(5, 0):
+    print(i)`, o: ['Nothing', '5 4 3 2 1', '0', 'An error'], a: 0, why: 'The step is 1 unless you change it, and 5 is already past 0.' },
+  ],
+  tasks: [
+    { t: 'Print the even numbers from 2 to 10, one per line.', start: '', expect: py`
+2
+4
+6
+8
+10`, sol: py`
+for i in range(2, 11, 2):
+    print(i)` },
+    { t: 'Use a loop to add up the numbers from 1 to 100, then print the total.', start: py`
+total = 0
+`, expect: '5050', sol: py`
+total = 0
+for i in range(1, 101):
+    total += i
+print(total)` },
+    { t: 'Print the 7 times table from `7 x 1 = 7` to `7 x 5 = 35`.', start: '', expect: py`
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35`, sol: py`
+for i in range(1, 6):
+    print(f"7 x {i} = {7 * i}")` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 21 */
+{
+  n: '21', slug: 'while-loops', title: 'While loops', group: 'Control flow',
+  short: 'Repeating for as long as a condition stays true, and avoiding infinite loops.',
+  lede: 'A while loop keeps going until its condition becomes false. It suits cases where you don\'t know the number of rounds in advance.',
+  sections: [
+    { h: 'The while loop', items: [
+      'Python checks the condition, runs the block if it is true, then checks again. A counting loop needs three parts:',
+      { sheet: 'Parts of a while loop', table: { head: ['Part', 'Example', 'If you forget it'], rows: [
+        ['Set the loop variable', '`num = 0`', 'NameError'],
+        ['Condition', '`while num < 5:`', 'SyntaxError'],
+        ['Update the variable', '`num += 1`', 'The loop never ends'],
+      ]}},
+      { code: py`
+num = 0
+while num < 5:
+    print(num)
+    num += 1` },
+    ]},
+    { h: 'Counting down', items: [
+      'Start high, use `>` in the condition, and subtract each time.',
+      { code: py`
+num = 5
+while num > 0:
+    print(num)
+    num -= 1
+print("Lift off!")` },
+    ]},
+    { h: 'for or while?', items: [
+      { table: { head: ['Use', 'When', 'Example'], rows: [
+        ['`for`', 'You know how many rounds there are', 'Print a name 10 times'],
+        ['`while`', 'You only know when to stop', 'Halve a number until it reaches 1'],
+      ]}},
+      { code: py`
+n = 100
+steps = 0
+while n > 1:
+    n //= 2
+    steps += 1
+print(f"Reached 1 after {steps} steps")` },
+    ]},
+    { h: 'Infinite loops', items: [
+      'If the condition never becomes false, the loop never ends. The usual cause is forgetting to update the variable. Run this one to see what happens, then remove the first `#` on the last line to fix it.',
+      { code: py`
+count = 0
+while count < 10:
+    print(count)
+    # count += 1` },
+      { title: 'Good to know', note: 'On your own computer, press **Ctrl + C** in the terminal to stop a runaway loop. On this site, Python stops it for you and tells you why.' },
+    ]},
+  ],
+  terms: [
+    ['while loop', 'Repeats its block for as long as its condition is true.'],
+    ['Loop variable', 'The variable the condition depends on. It has to change inside the loop.'],
+    ['Infinite loop', 'A loop whose condition never becomes false.'],
+    ['Ctrl + C', 'Stops a running program in the terminal, raising a `KeyboardInterrupt`.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`
+n = 3
+while n > 0:
+    print(n, end=" ")
+    n -= 1`, o: ['3 2 1', '3 2 1 0', '2 1 0', 'It never stops'], a: 0 },
+    { q: 'What does this print?', code: py`
+n = 10
+while n < 5:
+    print(n)
+    n += 1
+print("Done")`, o: ['Done', '10, then Done', 'Nothing', 'It never stops'], a: 0, why: 'The condition is false at the start, so the block never runs.' },
+    { q: 'What is missing from this loop?', code: py`
+count = 0
+while count < 10:
+    print(count)`, o: ['A line that changes count', 'An else block', 'Brackets around the condition', 'Nothing, it stops at 10'], a: 0, why: '`count` stays 0, so the condition is always true.' },
+    { q: 'What does this print?', code: py`
+n = 1
+while n < 20:
+    n *= 2
+print(n)`, o: ['32', '16', '20', '19'], a: 0, why: '16 is still below 20, so it doubles once more before the check fails.' },
+  ],
+  tasks: [
+    { t: 'Using a `while` loop, print the numbers from 1 to 5, one per line.', start: '', expect: py`
+1
+2
+3
+4
+5`, sol: py`
+n = 1
+while n <= 5:
+    print(n)
+    n += 1` },
+    { t: 'Use a `while` loop to count the digits in `n`, then print the count.', start: py`
+n = 48271
+`, expect: '5', hint: 'Remove the last digit each time with `n //= 10`.', sol: py`
+n = 48271
+count = 0
+while n > 0:
+    n //= 10
+    count += 1
+print(count)` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 22 */
+{
+  n: '22', slug: 'pass-break-continue', title: 'Pass, break and continue', group: 'Control flow',
+  short: 'Doing nothing, leaving a loop early, skipping a round, and else on a loop.',
+  lede: 'pass fills an empty block, continue skips to the next round, and break leaves the loop completely.',
+  sections: [
+    { h: 'pass', items: [
+      'Python doesn\'t allow an empty block. `pass` is a statement that does nothing, so it holds the place until you write the real code.',
+      { code: py`
+if 5 == 5:
+    pass
+
+for i in range(5):
+    pass
+
+print("No errors")` },
+    ]},
+    { h: 'continue', items: [
+      '`continue` skips the rest of this round and goes straight to the next one.',
+      { code: py`
+for i in range(1, 11):
+    if i == 5:
+        continue
+    print(i)` },
+      'Every number is printed except 5.',
+      { title: 'Watch out for', note: 'In a `while` loop, update the variable **before** `continue`. If `continue` skips the update, the loop never ends.' },
+    ]},
+    { h: 'break', items: [
+      '`break` ends the loop at once. Python carries on with the first line after it.',
+      { code: py`
+while True:
+    print("Inside the while loop.")
+    break
+
+print("This is the outside of the while loop.")` },
+      'On its own, `while True:` runs forever, so it needs a `break` somewhere. It is also how you write a loop that runs at least once in Python, which has no `do-while`.',
+      { sheet: 'pass, continue and break', table: { head: ['Statement', 'What it does'], rows: [
+        ['`pass`', 'Nothing. Fills an empty block.'],
+        ['`continue`', 'Skips to the next round of the loop.'],
+        ['`break`', 'Leaves the loop.'],
+      ]}},
+    ]},
+    { h: 'else on a loop', items: [
+      'A loop can have an `else` block. It runs only if the loop finished **without** hitting `break`.',
+      { code: py`
+for i in range(5):
+    print(i)
+    if i == 3:
+        break
+else:
+    print("Successfully completed.")` },
+      'Here `break` runs at 3, so the message is skipped. Change `3` to `30` and it appears.',
+      'It is handy for searches: `break` when you find the item, and use `else` for "not found".',
+    ]},
+  ],
+  terms: [
+    ['pass', 'A statement that does nothing.'],
+    ['break', 'Ends the loop it is in.'],
+    ['continue', 'Skips the rest of the current round.'],
+    ['Jump statement', 'A statement that moves control elsewhere, such as `break` or `continue`.'],
+    ['Loop else', 'A block that runs if the loop ended without `break`.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`
+for i in range(1, 6):
+    if i == 3:
+        continue
+    print(i, end=" ")`, o: ['1 2 4 5', '1 2', '1 2 3 4 5', '3'], a: 0 },
+    { q: 'What does this print?', code: py`
+for i in range(1, 6):
+    if i == 3:
+        break
+    print(i, end=" ")`, o: ['1 2', '1 2 3', '1 2 4 5', '4 5'], a: 0 },
+    { q: 'What does this print?', code: py`
+for i in range(3):
+    pass
+else:
+    print("Finished")`, o: ['Finished', 'Nothing', '0 1 2', 'An error'], a: 0, why: 'There was no `break`, so the `else` block runs.' },
+    { q: 'What happens if you leave a block empty, without `pass`?', o: ['An IndentationError', 'Nothing, it is allowed', 'A NameError', 'An infinite loop'], a: 0 },
+    { q: 'In a nested loop, which loop does `break` leave?', o: ['Only the innermost one it is in', 'All of them', 'The outermost one', 'The whole program'], a: 0 },
+  ],
+  tasks: [
+    { t: 'Print the numbers from 1 to 10, skipping every multiple of 3.', start: '', expect: py`
+1
+2
+4
+5
+7
+8
+10`, sol: py`
+for i in range(1, 11):
+    if i % 3 == 0:
+        continue
+    print(i)` },
+    { t: 'Find the first number from 1 upwards that divides by both 4 and 6. Print it, then stop the loop with `break`.', start: py`
+n = 1
+while True:
+    # add your check here
+    n += 1
+`, expect: '12', sol: py`
+n = 1
+while True:
+    if n % 4 == 0 and n % 6 == 0:
+        print(n)
+        break
+    n += 1` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 23 */
+{
+  n: '23', slug: 'nested-loops', title: 'Nested loops', group: 'Control flow',
+  short: 'A loop inside a loop, used to print grids, triangles and other patterns.',
+  lede: 'For every round of the outer loop, the inner loop runs from start to finish.',
+  sections: [
+    { h: 'A loop inside a loop', items: [
+      'The outer loop moves slowly and the inner loop moves fast, like the hour and minute hands of a clock.',
+      { code: py`
+for i in range(1, 4):
+    for j in range(1, 3):
+        print(f"i = {i}, j = {j}")` },
+      'The outer loop runs 3 times and the inner loop 2 times each, so the `print` runs 3 × 2 = 6 times.',
+    ]},
+    { h: 'Printing a square', items: [
+      'In a pattern, the **outer loop is the rows** and the **inner loop is the columns**. `end=" "` keeps a row on one line, and the empty `print()` moves down to the next.',
+      { code: py`
+n = 4
+for i in range(n):
+    for j in range(n):
+        print("*", end=" ")
+    print()` },
+    ]},
+    { h: 'Printing a triangle', items: [
+      'Make the inner loop depend on the row number and each row gets a different length.',
+      { code: py`
+n = 4
+for i in range(1, n + 1):
+    for j in range(i):
+        print("*", end=" ")
+    print()` },
+      { title: 'Watch out for', note: 'Your version loops over `range(n)`, which starts at 0. Its first row is empty and you get `n - 1` rows of stars. Starting at 1 and stopping at `n + 1` gives exactly `n` rows.' },
+    ]},
+    { h: 'A number triangle', items: [
+      'Print the inner loop variable instead of a star and each row counts up from 1.',
+      { code: py`
+n = 4
+for j in range(1, n + 1):
+    for i in range(1, j + 1):
+        print(i, end=" ")
+    print()`, label: 'From your code' },
+    ]},
+  ],
+  terms: [
+    ['Nested loop', 'A loop inside the block of another loop.'],
+    ['Outer loop', 'Controls the rows. Each of its rounds runs the whole inner loop.'],
+    ['Inner loop', 'Controls the columns within one row.'],
+  ],
+  quiz: [
+    { q: 'How many stars does this print?', code: py`
+for i in range(3):
+    for j in range(4):
+        print("*", end="")`, o: ['12', '7', '3', '4'], a: 0 },
+    { q: 'What is the last row this prints?', code: py`
+for i in range(1, 4):
+    for j in range(1, i + 1):
+        print(j, end=" ")
+    print()`, o: ['1 2 3', '1 2 3 4', '3 3 3', '3'], a: 0 },
+    { q: 'What does the empty `print()` do in these patterns?', o: ['Starts a new row', 'Prints a space', 'Ends the outer loop', 'Nothing'], a: 0, why: '`print()` with nothing inside prints only a line break.' },
+    { q: 'What does this print first?', code: py`
+for i in range(2):
+    for j in range(2):
+        print(i, j)`, o: ['0 0', '0 1', '1 0', '1 1'], a: 0 },
+  ],
+  tasks: [
+    { t: 'Print this triangle using nested loops.', start: py`
+n = 3
+`, expect: py`
+*
+* *
+* * *`, sol: py`
+n = 3
+for i in range(1, n + 1):
+    for j in range(i):
+        print("*", end=" ")
+    print()` },
+    { t: 'Print an upside-down triangle: 4 stars, then 3, 2 and 1.', start: '', expect: py`
+* * * *
+* * *
+* *
+*`, hint: 'Count the outer loop down with a step of -1.', sol: py`
+for i in range(4, 0, -1):
+    for j in range(i):
+        print("*", end=" ")
+    print()` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 24 */
+{
+  n: '24', slug: 'lists', title: 'Lists', group: 'Collections',
+  short: 'Keeping many values in one variable, then adding, removing, finding and sorting them.',
+  lede: 'A list holds a collection of values in order, inside square brackets. You can change it after you make it.',
+  sections: [
+    { h: 'Making a list', items: [
+      'Write the values between square brackets, separated by commas. They can be of different types.',
+      { code: py`
+height_list = [162, 172, 180]
+print(type(height_list))
+
+list_example = ["Hi", 178, 180]
+print(list_example)
+print(f"First Element : {list_example[0]}")
+print(f"Last Element : {list_example[-1]}")` },
+      'Indexing works as it does for strings: the first item is `[0]` and the last is `[-1]`. `len()` gives the number of items.',
+      { title: 'Good to know', note: 'In languages such as C, an **array** holds values of one type only. Python\'s everyday collection is the list, which can mix types.' },
+    ]},
+    { h: 'Changing an item', items: [
+      'Lists are **mutable**, so you can replace an item by its index.',
+      { code: py`
+lst = [0, 1, 2, 3]
+lst[0] = 1000
+print(lst)` },
+    ]},
+    { h: 'Joining and repeating', items: [
+      '`+` joins two lists into a new one, so the order matters. `*` repeats a list.',
+      { code: py`
+lst1 = [1, 2, 3]
+lst2 = [4, 5, 6]
+print(lst1 + lst2)
+print(lst2 + lst1)
+print(lst1 * 2)` },
+    ]},
+    { h: 'Adding items', items: [
+      { sheet: 'List methods', table: { head: ['Method', 'What it does'], rows: [
+        ['`append(x)`', 'Adds one item at the end'],
+        ['`extend(list)`', 'Adds every item of another list at the end'],
+        ['`insert(i, x)`', 'Puts an item at index `i`'],
+        ['`pop()`', 'Removes the last item and returns it'],
+        ['`pop(i)`', 'Removes the item at index `i` and returns it'],
+        ['`remove(x)`', 'Removes the first item equal to `x`'],
+        ['`clear()`', 'Empties the list'],
+        ['`count(x)`', 'Counts how many times `x` appears'],
+        ['`index(x)`', 'Gives the index of the first `x`'],
+        ['`sort()`', 'Sorts the list, smallest first'],
+      ]}},
+      { code: py`
+lst = [1, 2, 3]
+lst.append(4)
+print(lst)
+lst.extend([5, 6])
+print(lst)
+lst.insert(0, 0)
+print(lst)` },
+    ]},
+    { h: 'Removing items', items: [
+      '`pop()` takes an item out by position. With no index it takes the last one.',
+      { code: py`
+lst = [6, 7, 8, 9, 10]
+last = lst.pop()
+print(last, lst)
+lst.pop(0)
+print(lst)
+lst.clear()
+print(lst)` },
+    ]},
+    { h: 'Finding and sorting', items: [
+      '`count()` and `index()` search the list. `sort()` puts it in order, and `reverse=True` makes that largest first.',
+      { code: py`
+lst = [1, 2, 23, 45, 5, 4, 4]
+print(lst.count(4))
+print(lst.index(4))   # the first 4 only
+
+lst.sort()
+print(lst)
+lst.sort(reverse=True)
+print(lst)
+print(sum(lst))` },
+      { title: 'Common mix-up', note: '`sort()` changes the list itself and returns `None`, so `lst = lst.sort()` loses your list. Use `sorted(lst)` when you want a new sorted list.' },
+    ]},
+    { h: 'Lists inside lists', items: [
+      'An item can itself be a list. This is a **nested list**. Use one index for the inner list and a second for the item inside it.',
+      { code: py`
+lst = [0, 1, 2, 3, [4, 5, 6]]
+print(lst[4])
+print(lst[4][0])
+print(len(lst))` },
+    ]},
+  ],
+  terms: [
+    ['List', 'An ordered, changeable collection of values in square brackets.'],
+    ['Element', 'One value in a list. Also called an item.'],
+    ['Mutable', 'Can be changed after it is made.'],
+    ['Method', 'A function that belongs to a value and is called with a dot, such as `lst.append(4)`.'],
+    ['Nested list', 'A list inside another list.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`
+lst = [1, 2]
+lst.append([3, 4])
+print(len(lst))`, o: ['3', '4', '2', 'An error'], a: 0, why: '`append()` adds one item, and here that item is a whole list. `extend()` would give 4.' },
+    { q: 'What does this print?', code: py`
+lst = [10, 20, 30]
+lst.insert(1, 15)
+print(lst)`, o: ['[10, 15, 20, 30]', '[15, 10, 20, 30]', '[10, 15, 30]', '[10, 20, 30, 15]'], a: 0 },
+    { q: 'What does this print?', code: py`
+lst = [5, 6, 7]
+print(lst.pop(0))`, o: ['5', '[6, 7]', '7', 'None'], a: 0, why: '`pop()` returns the item it removed.' },
+    { q: 'What does this print?', code: py`print([4, 8, 4, 9].index(4))`, o: ['0', '2', '[0, 2]', '1'], a: 0 },
+    { q: 'What does this print?', code: py`
+lst = [3, 1, 2]
+lst = lst.sort()
+print(lst)`, o: ['None', '[1, 2, 3]', '[3, 1, 2]', 'An error'], a: 0, why: '`sort()` changes the list in place and returns `None`.' },
+    { q: 'What does this print?', code: py`print([1, 2] * 2)`, o: ['[1, 2, 1, 2]', '[2, 4]', '[1, 1, 2, 2]', 'An error'], a: 0 },
+  ],
+  tasks: [
+    { t: 'Add 40 to the end of the list and 5 to the start, then print the list.', start: py`
+lst = [10, 20, 30]
+`, expect: '[5, 10, 20, 30, 40]', sol: py`
+lst = [10, 20, 30]
+lst.append(40)
+lst.insert(0, 5)
+print(lst)` },
+    { t: 'Print the marks from highest to lowest, then their average.', start: py`
+marks = [70, 95, 80, 55]
+`, expect: py`
+[95, 80, 70, 55]
+75.0`, sol: py`
+marks = [70, 95, 80, 55]
+marks.sort(reverse=True)
+print(marks)
+print(sum(marks) / len(marks))` },
+    { t: 'Use a loop to print only the even numbers in the list, one per line.', start: py`
+nums = [3, 8, 11, 6, 2]
+`, expect: py`
+8
+6
+2`, sol: py`
+nums = [3, 8, 11, 6, 2]
+for n in nums:
+    if n % 2 == 0:
+        print(n)` },
+  ],
+},
 ];

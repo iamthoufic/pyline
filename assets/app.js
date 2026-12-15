@@ -75,13 +75,38 @@ function hl(src) {
 
 /* ---------- the Python runtime ---------- */
 const BOOT = `
-import sys, builtins, traceback, linecache, js
+import sys, time, builtins, traceback, linecache, js
+
+# Python shares the page's thread, so a loop that never ends would freeze the tab.
+# A line tracer stops the program after MAX_SECONDS of running or MAX_CHARS of output.
+MAX_SECONDS, MAX_CHARS = 5, 100000
+HINT = "This is probably an infinite loop: check that something inside it makes it end."
+
+class _Stopped(BaseException):
+    pass
+
+class _Guard:
+    chars = ticks = deadline = 0
+    def start(self):
+        self.deadline, self.chars, self.ticks = time.monotonic() + MAX_SECONDS, 0, 0
+    def trace(self, frame, event, arg):
+        if frame.f_code.co_filename != "main.py":
+            return None
+        self.ticks += 1
+        if self.ticks % 200 == 0 and time.monotonic() > self.deadline:
+            raise _Stopped(f"Stopped after {MAX_SECONDS} seconds. {HINT}")
+        return self.trace
+
+_guard = _Guard()
 
 class _Stream:
     def __init__(self, kind):
         self.kind = kind
     def write(self, text):
         text = str(text)
+        _guard.chars += len(text)
+        if self.kind == "o" and _guard.chars > MAX_CHARS:
+            raise _Stopped(f"Stopped: too much output. {HINT}")
         js.pllEmit(self.kind, text)
         return len(text)
     def flush(self):
@@ -92,7 +117,9 @@ class _Stream:
 def _input(prompt=""):
     prompt = str(prompt)
     sys.stdout.write(prompt)
+    asked = time.monotonic()
     value = js.prompt(prompt or "Your program is asking for input:")
+    _guard.deadline += time.monotonic() - asked  # time spent typing doesn't count
     value = "" if value is None else str(value)
     sys.stdout.write(value + "\\n")
     return value
@@ -103,13 +130,22 @@ def _pll_run(src):
     linecache.cache["main.py"] = (len(src), None, src.splitlines(True), "main.py")
     try:
         code = compile(src, "main.py", "exec")
-        exec(code, {"__name__": "__main__"})
+        _guard.start()
+        sys.settrace(_guard.trace)
+        try:
+            exec(code, {"__name__": "__main__"})
+        finally:
+            sys.settrace(None)
         return -1
     except SystemExit:
         return -1
     except SyntaxError as e:
         sys.stderr.write("".join(traceback.format_exception_only(type(e), e)))
         return e.lineno or 0
+    except _Stopped as e:
+        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "main.py"]
+        sys.stderr.write("\\n" + str(e) + "\\n")
+        return frames[-1].lineno if frames else 0
     except BaseException as e:
         frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "main.py"]
         text = ["Traceback (most recent call last):\\n"] + traceback.format_list(frames) + traceback.format_exception_only(type(e), e)
@@ -221,8 +257,14 @@ function initEditors(root) {
   });
 }
 const outHead = (left, right) => `<div class="out-h"><span>${left}</span><span>${right}</span></div>`;
+const MAX_LINES = 1500; // browsers take many seconds to lay out tens of thousands of lines
+function capLines(t) {
+  const lines = t.split('\n');
+  if (lines.length <= MAX_LINES + 1) return esc(t);
+  return esc(lines.slice(0, MAX_LINES).join('\n')) + `\n<span class="mute">… ${(lines.length - 1 - MAX_LINES).toLocaleString('en')} more lines not shown</span>\n`;
+}
 function showOut(out, r) {
-  const body = r.chunks.map(([k, t]) => k === 'e' ? `<span class="err">${esc(t)}</span>` : esc(t)).join('');
+  const body = r.chunks.map(([k, t]) => k === 'e' ? `<span class="err">${esc(t)}</span>` : capLines(t)).join('');
   const right = r.ok
     ? ''
     : `<span class="bad">${r.line > 0 ? 'Error on line ' + r.line : 'Error'}</span>`;
