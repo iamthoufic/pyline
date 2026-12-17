@@ -2109,15 +2109,18 @@ lst.insert(0, 0)
 print(lst)` },
     ]},
     { h: 'Removing items', items: [
-      '`pop()` takes an item out by position. With no index it takes the last one.',
+      '`pop()` takes an item out by **position**. With no index it takes the last one. `remove()` takes out the first item equal to a **value**.',
       { code: py`
 lst = [6, 7, 8, 9, 10]
 last = lst.pop()
 print(last, lst)
 lst.pop(0)
 print(lst)
+lst.remove(8)
+print(lst)
 lst.clear()
 print(lst)` },
+      { title: 'Watch out for', note: '`remove()` only takes out the first match, and raises a **ValueError** if the value isn\'t in the list.' },
     ]},
     { h: 'Finding and sorting', items: [
       '`count()` and `index()` search the list. `sort()` puts it in order, and `reverse=True` makes that largest first.',
@@ -2140,6 +2143,24 @@ lst = [0, 1, 2, 3, [4, 5, 6]]
 print(lst[4])
 print(lst[4][0])
 print(len(lst))` },
+      'A list made only of lists works like a table: the first index picks the row and the second picks the column.',
+      { code: py`
+lst = [[1, 2, 3], [4, 5, 6]]
+print(lst[0])
+print(lst[0][0])
+print(lst[1][2])
+print(lst[-1][-1])`, label: 'From your code' },
+    ]},
+    { h: 'Going through a list', items: [
+      'Loop over the items directly, or over their indexes when you also need the position.',
+      { code: py`
+fruits = ["apple", "banana", "kiwi"]
+
+for fruit in fruits:
+    print(fruit)
+
+for i in range(len(fruits)):
+    print(i, fruits[i])` },
     ]},
   ],
   terms: [
@@ -2195,6 +2216,342 @@ nums = [3, 8, 11, 6, 2]
 for n in nums:
     if n % 2 == 0:
         print(n)` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 25 */
+{
+  n: '25', slug: 'tuples', title: 'Tuples', group: 'Collections',
+  short: 'A collection like a list, but one that can\'t be changed after you make it.',
+  lede: 'A tuple holds values in order, inside round brackets. Unlike a list, it is immutable: once made, its items stay as they are.',
+  sections: [
+    { h: 'Making a tuple', items: [
+      'Write the values between round brackets, separated by commas. Like a list, a tuple can mix types, and indexing works the same way.',
+      { code: py`
+tup = (170, 180)
+print(type(tup))
+print(f"First element : {tup[0]}")
+print(f"Last element : {tup[-1]}")
+print(f"Length : {len(tup)}")` },
+    ]},
+    { h: 'Tuples can\'t be changed', items: [
+      'A tuple is **immutable**. There is no `append()`, `pop()` or `sort()`, and replacing an item is an error. Run this to see it:',
+      { code: py`
+tup = (170, 180)
+tup[1] = 67   # TypeError` },
+      'You can still point the variable at a **new** tuple. The old one isn\'t changed, it is replaced.',
+      { code: py`
+tup = (170, 180)
+tup = (170, 67)
+print(tup)
+
+fruits = ("apple", "banana", "kiwi")
+fruits += ("grapefruit",)
+print(fruits)` },
+      '`fruits += ("grapefruit",)` means `fruits = fruits + ("grapefruit",)`: it joins two tuples into a new one, so nothing immutable is broken.',
+      { sheet: 'List or tuple?', table: { head: ['', 'List', 'Tuple'], rows: [
+        ['Written with', '`[1, 2]`', '`(1, 2)`'],
+        ['Can be changed', 'Yes', 'No'],
+        ['Mixed types', 'Yes', 'Yes'],
+        ['Methods', '`append()`, `pop()`, `sort()` and more', 'Only `count()` and `index()`'],
+        ['Good for', 'Items that come and go', 'Values that belong together and stay fixed'],
+      ]}},
+    ]},
+    { h: 'A tuple with one item', items: [
+      'Round brackets around a single value don\'t make a tuple. It is the **comma** that does.',
+      { code: py`
+num = (9)
+print(type(num))
+
+num = (9,)
+print(type(num))` },
+    ]},
+    { h: 'Looking things up', items: [
+      '`min()`, `max()`, `len()`, `count()` and `index()` only read the tuple, so they all work.',
+      { code: py`
+tup = (67, 67, 69, 45, 54, 12, 325, 45)
+print(f"Minimum : {min(tup)}")
+print(f"Maximum : {max(tup)}")
+print(f"How many 67s : {tup.count(67)}")
+print(f"Index of 45 : {tup.index(45)}")` },
+      { title: 'Watch out for', note: '`tup.index(1000)` raises a **ValueError** if 1000 isn\'t in the tuple. `tup[20]` raises an **IndexError** if there is no item 20.' },
+    ]},
+    { h: 'Going through the items', items: [
+      'Visiting every item in turn is called **traversal**. Loop over the items directly, or over their indexes with `range(len(...))`.',
+      { code: py`
+fruits = ("apple", "banana", "kiwi")
+
+for fruit in fruits:
+    print(fruit)
+
+for i in range(len(fruits)):
+    print(i, fruits[i])` },
+      'The first way is simpler. Use the second when you also need the position. Both work on lists and strings too.',
+    ]},
+    { h: 'Converting to and from a list', items: [
+      'To edit the items, convert to a list with `list()`, change it, then convert back with `tuple()`.',
+      { code: py`
+tup = (3, 1, 2)
+lst = list(tup)
+lst.sort()
+tup = tuple(lst)
+print(tup)` },
+    ]},
+  ],
+  terms: [
+    ['Tuple', 'An ordered collection of values that can\'t be changed, written in round brackets.'],
+    ['Immutable', 'Can\'t be changed after it is made.'],
+    ['Traversal', 'Visiting every item of a collection in turn.'],
+    ['tuple()', 'Converts a list or other collection to a tuple.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`print(type((5)))`, o: ['<class \'int\'>', '<class \'tuple\'>', '<class \'list\'>', 'An error'], a: 0, why: 'Without a comma, the brackets do nothing. `(5,)` is a tuple.' },
+    { q: 'What happens here?', code: py`
+t = (1, 2, 3)
+t[0] = 9`, o: ['A TypeError', 't becomes (9, 2, 3)', 'A ValueError', 'Nothing, the line is ignored'], a: 0, why: 'Tuples are immutable, so items can\'t be replaced.' },
+    { q: 'What does this print?', code: py`
+t = (1, 2)
+t += (3,)
+print(t)`, o: ['(1, 2, 3)', '(1, 2)', '(1, 2, (3,))', 'An error'], a: 0, why: 'This makes a new tuple and stores it in `t`.' },
+    { q: 'What does this print?', code: py`print((4, 7, 4, 4).count(4))`, o: ['3', '4', '0', '1'], a: 0 },
+    { q: 'What happens here?', code: py`
+t = (3, 1, 2)
+t.sort()`, o: ['An AttributeError', 't becomes (1, 2, 3)', 'A new list is returned', 'Nothing happens'], a: 0, why: 'Sorting in place would change the tuple, so tuples have no `sort()`. `sorted(t)` returns a new sorted list.' },
+  ],
+  tasks: [
+    { t: 'Add `"mango"` to the end of the tuple, then print it.', start: py`
+fruits = ("apple", "kiwi")
+`, expect: '(\'apple\', \'kiwi\', \'mango\')', hint: 'Join it to a one-item tuple. Remember the comma.', sol: py`
+fruits = ("apple", "kiwi")
+fruits += ("mango",)
+print(fruits)` },
+    { t: 'Print the difference between the largest and smallest values in the tuple.', start: py`
+marks = (67, 91, 45, 78)
+`, expect: '46', sol: py`
+marks = (67, 91, 45, 78)
+print(max(marks) - min(marks))` },
+    { t: 'Print each fruit with its position, starting at 1: `1 apple`, then `2 banana`, then `3 kiwi`.', start: py`
+fruits = ("apple", "banana", "kiwi")
+`, expect: py`
+1 apple
+2 banana
+3 kiwi`, sol: py`
+fruits = ("apple", "banana", "kiwi")
+for i in range(len(fruits)):
+    print(i + 1, fruits[i])` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 26 */
+{
+  n: '26', slug: 'slicing', title: 'Slicing', group: 'Collections',
+  short: 'Taking part of a string, list or tuple with [start:stop:step].',
+  lede: 'A slice copies out part of a string, list or tuple. You say where to start and where to stop.',
+  sections: [
+    { h: 'Start and stop', items: [
+      '`text[start:stop]` takes the items from `start` up to, but **not including**, `stop`. This is the same rule as `range()`.',
+      { code: py`
+text = "Hello world"
+print(text[0:4])
+print(text[0:5])
+print(text[6:11])` },
+      'A handy check: `stop - start` is the number of items you get, so `[0:5]` gives five.',
+    ]},
+    { h: 'Leaving a part out', items: [
+      'A missing start means "from the beginning". A missing stop means "to the end". Negative numbers count from the end.',
+      { sheet: 'Slices', table: { head: ['Slice', 'Meaning', 'For `"Python"`'], rows: [
+        ['`s[1:4]`', 'Index 1 up to 3', '`"yth"`'],
+        ['`s[:2]`', 'The first two', '`"Py"`'],
+        ['`s[2:]`', 'Everything from index 2', '`"thon"`'],
+        ['`s[-2:]`', 'The last two', '`"on"`'],
+        ['`s[::2]`', 'Every second item', '`"Pto"`'],
+        ['`s[::-1]`', 'Everything, reversed', '`"nohtyP"`'],
+      ]}},
+      { code: py`
+text = "Hello world"
+print(text[:5])
+print(text[6:])
+print(text[-5:])` },
+    ]},
+    { h: 'Step', items: [
+      'A third number sets the **step**. `[0:6:2]` takes every second item, and a step of `-1` goes backwards.',
+      { code: py`
+text = "Hello world"
+print(text[0:6:2])
+print(text[::-1])` },
+    ]},
+    { h: 'Slicing lists and tuples', items: [
+      'A slice has the same type as the original: a slice of a tuple is a tuple, and a slice of a list is a list.',
+      { code: py`
+fruits = ("apple", "banana", "kiwi", "mango", "strawberry")
+print(fruits[2:5])
+print(fruits[2:50])
+print(fruits[20:50])` },
+      'Going past the end is fine. Python gives whatever is there, and an empty result if there is nothing.',
+      { title: 'Common mix-up', note: 'A single index isn\'t so forgiving. `fruits[20]` raises an **IndexError**, while `fruits[20:50]` gives an empty tuple, `()`.' },
+    ]},
+    { h: 'Replacing part of a list', items: [
+      'Lists can be changed, so you can assign to a slice and replace several items at once.',
+      { code: py`
+numbers = [2, 5, 1, 8, 4]
+print(numbers[1:4])
+
+numbers[2:4] = [3, 7]
+print(numbers)`, label: 'From your quiz' },
+      'Here `numbers[2:4]` was `[1, 8]`. This doesn\'t work on strings or tuples, because they are immutable.',
+    ]},
+  ],
+  terms: [
+    ['Slice', 'A part of a string, list or tuple, taken with `[start:stop:step]`.'],
+    ['Start', 'The index of the first item to take. Defaults to the beginning.'],
+    ['Stop', 'The index to stop before. Defaults to the end.'],
+    ['Step', 'How far to move each time. Defaults to 1, and `-1` goes backwards.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`print("Python"[1:4])`, o: ['yth', 'ytho', 'Pyt', 'Pyth'], a: 0, why: 'Index 4 is the stop, so it is left out.' },
+    { q: 'What does this print?', code: py`print([2, 5, 1, 8, 4][1:4])`, o: ['[5, 1, 8]', '[5, 1, 8, 4]', '[2, 5, 1]', '[2, 5, 1, 8]'], a: 0 },
+    { q: 'What does this print?', code: py`print("Python"[::-1])`, o: ['nohtyP', 'Python', 'n', 'An error'], a: 0 },
+    { q: 'What does this print?', code: py`print([1, 2, 3][5:9])`, o: ['[]', 'None', '[3]', 'An error'], a: 0, why: 'A slice past the end gives an empty list, not an error.' },
+    { q: 'What does this print?', code: py`
+n = [2, 5, 1, 8, 4]
+n[2:4] = [3, 7]
+print(n)`, o: ['[2, 5, 3, 7, 4]', '[2, 3, 7, 8, 4]', '[2, 5, 3, 7]', '[2, 5, [3, 7], 4]'], a: 0 },
+    { q: 'What does this print?', code: py`print("abcdef"[-3:])`, o: ['def', 'abc', 'cde', 'd'], a: 0 },
+  ],
+  tasks: [
+    { t: 'Using slices, print the first word of `text`, then the second word, each on its own line.', start: py`
+text = "Hello world"
+`, expect: py`
+Hello
+world`, sol: py`
+text = "Hello world"
+print(text[:5])
+print(text[6:])` },
+    { t: 'Print `True` if `word` reads the same backwards, otherwise `False`.', start: py`
+word = "level"
+`, expect: 'True', hint: 'Compare the word with its reverse.', sol: py`
+word = "level"
+print(word == word[::-1])` },
+    { t: 'Replace the middle three numbers with `[0, 0, 0]` using one slice, then print the list.', start: py`
+nums = [1, 2, 3, 4, 5]
+`, expect: '[1, 0, 0, 0, 5]', sol: py`
+nums = [1, 2, 3, 4, 5]
+nums[1:4] = [0, 0, 0]
+print(nums)` },
+  ],
+},
+
+/* ------------------------------------------------------------------ 27 */
+{
+  n: '27', slug: 'dictionaries', title: 'Dictionaries', group: 'Collections',
+  short: 'Storing values under keys, so you can look them up by name instead of position.',
+  lede: 'A dictionary stores key-value pairs. You look a value up by its key, the way you look up a word to find its meaning.',
+  sections: [
+    { h: 'Making a dictionary', items: [
+      'Write each pair as `key: value` between curly brackets. An empty pair of brackets, `{}`, is an empty dictionary.',
+      { code: py`
+numbers = {1: "One", 2: "Two"}
+print(numbers)
+print(type(numbers))` },
+      'Other languages call this a **hash map** or an unordered map.',
+      { title: 'Watch out for', note: 'Avoid naming a dictionary `map`. It works, but `map()` is a built-in function, and the name hides it for the rest of the program.' },
+    ]},
+    { h: 'Looking up a value', items: [
+      'Put the **key** in square brackets, not a position.',
+      { code: py`
+ages = {"Asha": 20, "Ravi": 22}
+print(ages["Asha"])
+print(ages.get("Meena"))
+print("Ravi" in ages)` },
+      'A key that isn\'t there raises a **KeyError**. `get()` returns `None` instead, and `in` checks whether a key exists.',
+    ]},
+    { h: 'Adding and changing', items: [
+      'Assigning to a new key adds a pair. Assigning to a key that exists replaces its value.',
+      { code: py`
+ages = {"Asha": 20}
+ages["Ravi"] = 22
+ages["Asha"] = 21
+print(ages)` },
+      { sheet: 'Dictionaries', table: { head: ['Code', 'What it does'], rows: [
+        ['`d[key]`', 'Gets the value. KeyError if the key is missing'],
+        ['`d.get(key)`', 'Gets the value, or `None` if the key is missing'],
+        ['`d[key] = value`', 'Adds the pair, or replaces the value'],
+        ['`del d[key]`', 'Removes the pair'],
+        ['`key in d`', '`True` if the key exists'],
+        ['`len(d)`', 'The number of pairs'],
+      ]}},
+    ]},
+    { h: 'Keys are unique', items: [
+      'Each key can appear only once. If you write the same key twice, the last value wins. Values can repeat as often as you like.',
+      { code: py`
+numbers = {1: "One", 2: "Two", 1: "Uno"}
+print(numbers)
+print(len(numbers))` },
+      'A key also has to be immutable, such as a string, a number or a tuple. A list can\'t be a key.',
+    ]},
+    { h: 'Looping over a dictionary', items: [
+      'A `for` loop goes over the keys. Use `items()` to get each key and value together.',
+      { code: py`
+ages = {"Asha": 20, "Ravi": 22}
+
+for name in ages:
+    print(name)
+
+for name, age in ages.items():
+    print(f"{name} is {age}")` },
+    ]},
+  ],
+  terms: [
+    ['Dictionary', 'A collection of key-value pairs in curly brackets.'],
+    ['Key', 'What you look a value up by. Each key is unique.'],
+    ['Value', 'What is stored under a key. Values can repeat.'],
+    ['KeyError', 'The error raised when you look up a key that isn\'t there.'],
+    ['Hash map', 'The name for a dictionary in many other languages.'],
+  ],
+  quiz: [
+    { q: 'What does this print?', code: py`
+d = {"a": 1, "b": 2}
+print(d["b"])`, o: ['2', 'b', '1', 'An error'], a: 0 },
+    { q: 'What does this print?', code: py`
+d = {1: "One", 1: "Uno"}
+print(d)`, o: ['{1: \'Uno\'}', '{1: \'One\'}', '{1: \'One\', 1: \'Uno\'}', 'An error'], a: 0, why: 'Keys are unique, so the last value replaces the first.' },
+    { q: 'What happens here?', code: py`
+d = {1: "One"}
+print(d[0])`, o: ['A KeyError', 'One', 'None', 'An IndexError'], a: 0, why: 'Square brackets look up a key, and there is no key 0.' },
+    { q: 'What does this print?', code: py`print(type({}))`, o: ['<class \'dict\'>', '<class \'set\'>', '<class \'list\'>', 'An error'], a: 0 },
+    { q: 'What does this print?', code: py`
+d = {"a": 1}
+d["b"] = 2
+d["a"] = 5
+print(len(d))`, o: ['2', '3', '1', '5'], a: 0, why: '`"b"` is added, and `"a"` only gets a new value.' },
+  ],
+  tasks: [
+    { t: 'Add the key `3` with the value `"Three"`, then print the dictionary.', start: py`
+numbers = {1: "One", 2: "Two"}
+`, expect: '{1: \'One\', 2: \'Two\', 3: \'Three\'}', sol: py`
+numbers = {1: "One", 2: "Two"}
+numbers[3] = "Three"
+print(numbers)` },
+    { t: 'Print the total price of everything in the dictionary.', start: py`
+prices = {"pen": 10, "book": 60, "bag": 450}
+`, expect: '520', hint: 'Loop over the keys and add up `prices[item]`.', sol: py`
+prices = {"pen": 10, "book": 60, "bag": 450}
+total = 0
+for item in prices:
+    total += prices[item]
+print(total)` },
+    { t: 'Count how many times each letter appears in `word`, storing the counts in a dictionary. Then print it.', start: py`
+word = "hello"
+counts = {}
+`, expect: '{\'h\': 1, \'e\': 1, \'l\': 2, \'o\': 1}', sol: py`
+word = "hello"
+counts = {}
+for letter in word:
+    if letter in counts:
+        counts[letter] += 1
+    else:
+        counts[letter] = 1
+print(counts)` },
   ],
 },
 ];
